@@ -3,6 +3,7 @@
  * Compatible with KiteAI x402 Protocol Specifications (eip155:2368)
  */
 
+/** Lifecycle status of a recorded transaction execution. */
 export type ExecutionStatus = "PENDING" | "VERIFIED" | "FAILED";
 
 export interface X402PaymentRequirement {
