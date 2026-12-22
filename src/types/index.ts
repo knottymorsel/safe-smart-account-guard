@@ -3,6 +3,8 @@
  * Compatible with KiteAI x402 Protocol Specifications (eip155:2368)
  */
 
+export type ExecutionStatus = "PENDING" | "VERIFIED" | "FAILED";
+
 export interface X402PaymentRequirement {
   scheme: "x402";
   network: "kite-testnet" | "kite-mainnet";
@@ -34,7 +36,7 @@ export interface AgentConfig {
 
 export interface ExecutionRecord {
   id: string;
-  status: "PENDING" | "VERIFIED" | "FAILED";
+  status: ExecutionStatus;
   timestamp: number;
   payloadDigest: string;
   receipt?: X402Receipt;
