@@ -3,9 +3,20 @@ import { SafeSmartAccountGuard } from "../src/core/engine";
 import { X402PaymentHandler } from "../src/x402/client";
 import { X402PaymentRequirement } from "../src/types";
 
+/**
+ * End-to-end smoke test suite for safe-smart-account-guard.
+ *
+ * Exercises the core guard engine and the x402 payment handler to verify:
+ * 1. Unverified operations are recorded as PENDING with generated IDs.
+ * 2. x402 receipts are generated for a payer and verified against a requirement.
+ * 3. Requirements whose expiry has passed are rejected at verification time.
+ * 4. Operations submitted with a valid receipt are recorded as VERIFIED and
+ *    reflected accurately in engine statistics.
+ */
 function runTests() {
   console.log("Running test suite for safe-smart-account-guard...");
 
+  // Shared configuration used to construct the guard engine and payment handler.
   const config = {
     agentId: "test-agent-001",
     accountAddress: "0x1111111111111111111111111111111111111111",
@@ -14,15 +25,20 @@ function runTests() {
     timeoutMs: 5000,
   };
 
+  // Initialize the guard engine with a mock private key for local testing.
   const engine = new SafeSmartAccountGuard(config, "mock-private-key-12345");
   engine.initialize();
 
   // Test 1: Operation processing
+  // An operation submitted without a receipt should be queued as PENDING and
+  // assigned a generated identifier prefixed with "op_".
   const op = engine.processOperation({ action: "test_inference", query: "kite-protocol" });
   assert.strictEqual(op.status, "PENDING");
   assert.ok(op.id.startsWith("op_"));
 
   // Test 2: x402 receipt generation & verification
+  // Build a valid requirement, then generate a receipt and confirm the payer
+  // matches the configured account and verification succeeds.
   const handler = new X402PaymentHandler("test-key", config.accountAddress);
   const requirement: X402PaymentRequirement = {
     scheme: "x402",
@@ -40,6 +56,8 @@ function runTests() {
   assert.ok(handler.verifyReceipt(receipt, requirement));
 
   // Test 2b: Expired requirement must be rejected at the expiry boundary
+  // A requirement whose expiry is already in the past should generate a
+  // receipt that fails verification.
   const expiredRequirement: X402PaymentRequirement = {
     ...requirement,
     nonce: "nonce-expired-0001",
@@ -49,6 +67,8 @@ function runTests() {
   assert.strictEqual(handler.verifyReceipt(expiredReceipt, expiredRequirement), false);
 
   // Test 3: Verified operation processing
+  // Submitting an operation with a valid receipt should mark it VERIFIED and
+  // update aggregate statistics accordingly (2 total records, 1 verified).
   const verifiedOp = engine.processOperation({ action: "paid_execution" }, receipt);
   assert.strictEqual(verifiedOp.status, "VERIFIED");
 
