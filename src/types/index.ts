@@ -6,6 +6,21 @@
 /** Lifecycle status of a recorded transaction execution. */
 export type ExecutionStatus = "PENDING" | "VERIFIED" | "FAILED";
 
+/** Canonical list of valid execution statuses. */
+export const EXECUTION_STATUSES: readonly ExecutionStatus[] = [
+  "PENDING",
+  "VERIFIED",
+  "FAILED",
+];
+
+/** Type guard verifying an unknown value is a valid {@link ExecutionStatus}. */
+export function isExecutionStatus(value: unknown): value is ExecutionStatus {
+  return (
+    typeof value === "string" &&
+    (EXECUTION_STATUSES as readonly string[]).includes(value)
+  );
+}
+
 export interface X402PaymentRequirement {
   scheme: "x402";
   network: "kite-testnet" | "kite-mainnet";
