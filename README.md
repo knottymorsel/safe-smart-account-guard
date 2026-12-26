@@ -3,7 +3,7 @@
 [![KiteAI Ecosystem](https://img.shields.io/badge/Ecosystem-KiteAI-blue.svg)](https://gokite.ai)
 [![Protocol](https://img.shields.io/badge/Protocol-x402-purple.svg)](https://x402.org)
 [![Network](https://img.shields.io/badge/Network-Kite_Testnet_(2368)-green.svg)](https://rpc-testnet.gokite.ai)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > Gnosis Safe Transaction Execution Module & Policy Guardrail Enforcer
 
@@ -80,6 +80,12 @@ const result = engine.processOperation({
 
 console.log("Execution Digest:", result.payloadDigest);
 ```
+
+### 🔐 Configuration & Verification Notes
+
+* `settlementThreshold` and `timeoutMs` must be strictly positive; invalid values are rejected during `initialize()` rather than surfacing later as opaque RPC failures.
+* `X-Payment-Receipt` must be a non-empty, well-formed signature. Missing, empty, or malformed headers are treated as unverified and never reach operation execution.
+* A missing `AGENT_PRIVATE_KEY` fails fast at construction time to avoid signing with an undefined key.
 
 ---
 
