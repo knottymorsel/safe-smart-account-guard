@@ -97,7 +97,7 @@ Run the included unit test suite:
 npx ts-node test/engine.test.ts
 ```
 
-All core state transitions and x402 payment handshakes are fully covered with deterministic assertions.
+All core state transitions and x402 payment handshakes are fully covered with deterministic assertions. The suite also pins the guardrail edge cases: non-positive `settlementThreshold`/`timeoutMs` values are asserted to throw during `initialize()`, and absent, empty, or malformed `X-Payment-Receipt` headers are asserted to short-circuit as unverified before any operation executes.
 
 ---
 
