@@ -13,12 +13,12 @@ export const EXECUTION_STATUSES: readonly ExecutionStatus[] = [
   "FAILED",
 ];
 
+const EXECUTION_STATUS_SET: ReadonlySet<string> = new Set(EXECUTION_STATUSES);
+
 /** Type guard verifying an unknown value is a valid {@link ExecutionStatus}. */
 export function isExecutionStatus(value: unknown): value is ExecutionStatus {
-  return (
-    typeof value === "string" &&
-    (EXECUTION_STATUSES as readonly string[]).includes(value)
-  );
+  // Edge cases: empty strings, case variants, and non-strings must be rejected.
+  return typeof value === "string" && EXECUTION_STATUS_SET.has(value);
 }
 
 export interface X402PaymentRequirement {
