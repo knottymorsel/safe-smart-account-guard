@@ -13,6 +13,23 @@ import { X402PaymentRequirement } from "../src/types";
  * 4. Operations submitted with a valid receipt are recorded as VERIFIED and
  *    reflected accurately in engine statistics.
  */
+
+// Offset used to build an already-expired requirement for boundary testing.
+const PAST_EXPIRY_OFFSET_MS = 1000;
+
+/**
+ * Builds an x402 payment requirement fixture with a configurable expiry.
+ *
+ * Centralizes the shared requirement fields so individual test cases only
+ * need to override the nonce and expiry boundary under test.
+ */
+function buildRequirement(
+  base: X402PaymentRequirement,
+  overrides: Pick<X402PaymentRequirement, "nonce" | "expiry">,
+): X402PaymentRequirement {
+  return { ...base, ...overrides };
+}
+
 function runTests() {
   console.log("Running test suite for safe-smart-account-guard...");
 
@@ -58,11 +75,10 @@ function runTests() {
   // Test 2b: Expired requirement must be rejected at the expiry boundary
   // A requirement whose expiry is already in the past should generate a
   // receipt that fails verification.
-  const expiredRequirement: X402PaymentRequirement = {
-    ...requirement,
+  const expiredRequirement = buildRequirement(requirement, {
     nonce: "nonce-expired-0001",
-    expiry: Date.now() - 1000,
-  };
+    expiry: Date.now() - PAST_EXPIRY_OFFSET_MS,
+  });
   const expiredReceipt = handler.generateReceipt(expiredRequirement);
   assert.strictEqual(handler.verifyReceipt(expiredReceipt, expiredRequirement), false);
 
