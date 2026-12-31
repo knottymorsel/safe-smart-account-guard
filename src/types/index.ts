@@ -32,6 +32,24 @@ export interface X402PaymentRequirement {
   expiry: number;
 }
 
+/** Upper bound for a sane Unix timestamp expiry (year ~2286) to catch overflow. */
+const MAX_EXPIRY_TIMESTAMP = 9_999_999_999;
+
+/**
+ * Boundary check for an X402 payment requirement's expiry window.
+ * Rejects non-finite, non-positive, and out-of-range timestamps so callers
+ * never act on an already-expired or overflowed requirement.
+ */
+export function isValidExpiryWindow(expiry: unknown): expiry is number {
+  return (
+    typeof expiry === "number" &&
+    Number.isFinite(expiry) &&
+    Number.isInteger(expiry) &&
+    expiry > 0 &&
+    expiry <= MAX_EXPIRY_TIMESTAMP
+  );
+}
+
 export interface X402Receipt {
   receiptId: string;
   payer: string;
